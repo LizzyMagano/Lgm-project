@@ -1,1101 +1,363 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pattern Window Simulator</title>
 
   <script>
-    // Keep the login protection from the original project.
-    if (localStorage.getItem("loggedIn") !== "true") {
-      window.location.href = "index.html";
+    // Protect page
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'index.html';
     }
   </script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:#000;
+      color:#fff;
+      display:flex;
+      justify-content:center;
+      min-height:100vh;
     }
 
-    body {
-      background: #080b12;
-      color: #f5f7ff;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;
-      padding: 25px 15px;
+    .app{
+      width:100%;
+      max-width:430px;
+      padding:20px;
     }
 
-    .container {
-      width: 100%;
-      max-width: 650px;
-      margin: auto;
+    .topbar{
+      display:flex;
+      justify-content:flex-end;
+      margin-bottom:10px;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 30px;
+    .logout{
+      background:#ff4444;
+      color:#fff;
+      border:none;
+      padding:10px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:bold;
     }
 
-    header h1 {
-      color: #e8f0ff;
-      font-size: 27px;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
+    h1{
+      text-align:center;
+      font-size:28px;
+      margin-bottom:6px;
     }
 
-    header p {
-      color: #8994a8;
-      font-size: 13px;
+    .sub{
+      text-align:center;
+      color:#bdbdbd;
+      margin-bottom:22px;
+      font-size:14px;
     }
 
-    .panel {
-      background: #111827;
-      border: 1px solid #263247;
-      border-radius: 15px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+    .inputs{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:16px;
     }
 
-    .panel h2 {
-      font-size: 17px;
-      margin-bottom: 17px;
-      color: #dce7f9;
+    input{
+      padding:14px;
+      border:none;
+      border-radius:10px;
+      font-size:18px;
+      text-align:center;
+      background:#f5f5f5;
+      color:#111;
     }
 
-    .input-group {
-      margin-bottom: 16px;
+    button.generate{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      background:#fff;
+      color:#000;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      margin-bottom:20px;
     }
 
-    label {
-      display: block;
-      color: #aebbd0;
-      font-size: 13px;
-      margin-bottom: 8px;
+    button.generate:hover{
+      background:#e9e9e9;
     }
 
-    input {
-      width: 100%;
-      padding: 14px;
-      background: #080d18;
-      border: 1px solid #34425b;
-      border-radius: 9px;
-      color: white;
-      outline: none;
-      font-size: 16px;
+    .pattern{
+      text-align:center;
+      margin-bottom:18px;
+      font-size:18px;
     }
 
-    input:focus {
-      border-color: #20d99a;
-      box-shadow: 0 0 10px rgba(32,217,154,.2);
+    .pattern span{
+      color:#00ff88;
+      font-weight:bold;
     }
 
-    .main-btn {
-      width: 100%;
-      padding: 15px;
-      background: #10b981;
-      border: none;
-      border-radius: 9px;
-      color: #04130e;
-      font-weight: bold;
-      font-size: 15px;
-      cursor: pointer;
-      transition: .2s;
+    .alert{
+      display:none;
+      background:#2a1200;
+      border:1px solid #ff8c00;
+      color:#ffcc80;
+      padding:12px;
+      border-radius:12px;
+      margin-bottom:18px;
+      text-align:center;
+      font-size:14px;
+      line-height:1.4;
     }
 
-    .main-btn:hover {
-      background: #34e6ad;
-      box-shadow: 0 0 18px rgba(16,185,129,.35);
+    .card{
+      background:#101010;
+      border:1px solid #222;
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:16px;
     }
 
-    .secondary-btn {
-      background: #263247;
-      color: #dce7f9;
-      border: 1px solid #40506b;
-      padding: 11px 15px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
+    .title{
+      font-size:20px;
+      font-weight:bold;
+      margin-bottom:6px;
     }
 
-    .secondary-btn:hover {
-      background: #34445e;
+    .range{
+      font-size:28px;
+      font-weight:bold;
+      color:#00ff88;
+      margin-bottom:6px;
     }
 
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 15px;
+    .time{
+      color:#ff4db8;
+      margin-bottom:10px;
+      font-size:15px;
     }
 
-    .section-heading h2 {
-      margin: 0;
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      font-size:13px;
+      color:#d0d0d0;
+      flex-wrap:wrap;
     }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 17px;
-    }
+    .high{ color:#00ff88; }
+    .med{ color:#ffd166; }
+    .low{ color:#ff6b6b; }
 
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #aebbd0;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .blue-dot {
-      background: #238bff;
-      box-shadow: 0 0 9px #238bff;
-    }
-
-    .purple-dot {
-      background: #a855f7;
-      box-shadow: 0 0 9px #a855f7;
-    }
-
-    .pink-dot {
-      background: #ff3b9d;
-      box-shadow: 0 0 9px #ff3b9d;
-    }
-
-    .window-card {
-      background: #0b1220;
-      border: 1px solid #27364d;
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .window-time {
-      color: #f3a7d0;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .window-offset {
-      color: #7f8da5;
-      font-size: 11px;
-    }
-
-    .multiplier-range {
-      font-size: 18px;
-      font-weight: bold;
-      padding: 10px 13px;
-      border-radius: 9px;
-      text-align: center;
-      min-width: 115px;
-      letter-spacing: .3px;
-    }
-
-    /* BLUE: 1.00x - 1.99x */
-    .blue {
-      color: #8ecaff;
-      background: rgba(35,139,255,.13);
-      border: 1px solid #238bff;
-      box-shadow:
-        0 0 7px rgba(35,139,255,.65),
-        inset 0 0 10px rgba(35,139,255,.12);
-      text-shadow: 0 0 8px #238bff;
-    }
-
-    /* PURPLE: 2.00x - 9.99x */
-    .purple {
-      color: #d8a8ff;
-      background: rgba(168,85,247,.13);
-      border: 1px solid #a855f7;
-      box-shadow:
-        0 0 8px rgba(168,85,247,.65),
-        inset 0 0 10px rgba(168,85,247,.12);
-      text-shadow: 0 0 8px #a855f7;
-    }
-
-    /* PINK: 10.00x and above */
-    .pink {
-      color: #ff9dcc;
-      background: rgba(255,59,157,.13);
-      border: 1px solid #ff3b9d;
-      box-shadow:
-        0 0 10px rgba(255,59,157,.7),
-        inset 0 0 12px rgba(255,59,157,.12);
-      text-shadow: 0 0 9px #ff3b9d;
-    }
-
-    /* Ranges that cross more than one colour category */
-    .mixed {
-      color: white;
-      background: linear-gradient(
-        110deg,
-        rgba(35,139,255,.25),
-        rgba(168,85,247,.3),
-        rgba(255,59,157,.3)
-      );
-      border: 1px solid #b58bdc;
-      box-shadow: 0 0 10px rgba(181,139,220,.45);
-    }
-
-    .signals {
-      margin-top: 15px;
-      padding: 13px;
-      background: #0b1220;
-      border-radius: 9px;
-      border: 1px solid #27364d;
-    }
-
-    .signals h3 {
-      color: #dce7f9;
-      font-size: 13px;
-      margin-bottom: 9px;
-    }
-
-    .signal {
-      color: #b9c6d9;
-      font-size: 12px;
-      margin: 7px 0;
-      line-height: 1.5;
-    }
-
-    .signal::before {
-      content: "✦ ";
-      color: #20d99a;
-    }
-
-    .history-item {
-      background: #0b1220;
-      border: 1px solid #27364d;
-      border-radius: 10px;
-      padding: 13px;
-      margin-bottom: 10px;
-    }
-
-    .history-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .history-time {
-      color: #f3a7d0;
-      font-size: 13px;
-    }
-
-    .history-multiplier {
-      font-size: 16px;
-      font-weight: bold;
-    }
-
-    .history-windows {
-      color: #8d9bb1;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    .empty {
-      text-align: center;
-      color: #75839a;
-      font-size: 13px;
-      padding: 20px 5px;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .notice {
-      color: #8d9bb1;
-      font-size: 11px;
-      line-height: 1.6;
-      margin-top: 13px;
-    }
-
-    .footer {
-      text-align: center;
-      color: #59677e;
-      font-size: 11px;
-      margin-top: 25px;
-    }
-
-    @media (max-width: 480px) {
-      body {
-        padding: 18px 10px;
-      }
-
-      header h1 {
-        font-size: 22px;
-      }
-
-      .panel {
-        padding: 15px;
-      }
-
-      .multiplier-range {
-        font-size: 16px;
-      }
+    .footer{
+      margin-top:20px;
+      text-align:center;
+      color:#777;
+      font-size:12px;
+      line-height:1.5;
     }
   </style>
 </head>
 
 <body>
+<div class="app">
 
-<div class="container">
+  <div class="topbar">
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
 
-  <header>
-    <h1>✈ PATTERN WINDOW SIMULATOR</h1>
-    <p>Crash observation and timing analysis</p>
-  </header>
+  <h1>📊 Pattern Window Simulator</h1>
+  <div class="sub">Realistic trend watch tool • 2-minute windows • volatility aware</div>
 
-  <!-- INPUT PANEL -->
-  <section class="panel">
+  <div class="inputs">
+    <input type="time" step="1" id="signalTime" value="06:20:07">
+    <input type="number" step="0.01" id="signalValue" value="5.5" placeholder="Multiplier">
+  </div>
 
-    <h2>Enter Crash Observation</h2>
+  <button class="generate" onclick="generate()">Generate Windows</button>
 
-    <div class="input-group">
-      <label for="crashTime">Crash Time (HH:MM:SS)</label>
-      <input
-        type="time"
-        id="crashTime"
-        step="1"
-        value="17:25:10"
-      >
-    </div>
-
-    <div class="input-group">
-      <label for="crashMultiplier">Crash Multiplier (e.g. 2.15)</label>
-      <input
-        type="number"
-        id="crashMultiplier"
-        min="1"
-        step="0.01"
-        placeholder="Enter multiplier, e.g. 2.15"
-      >
-    </div>
-
-    <button class="main-btn" onclick="generateObservation()">
-      GENERATE OBSERVATION WINDOWS
-    </button>
-
-    <div class="legend">
-      <div class="legend-item">
-        <span class="dot blue-dot"></span>
-        Blue: 1.00x–1.99x
-      </div>
-
-      <div class="legend-item">
-        <span class="dot purple-dot"></span>
-        Purple: 2.00x–9.99x
-      </div>
-
-      <div class="legend-item">
-        <span class="dot pink-dot"></span>
-        Pink: 10.00x+
-      </div>
-    </div>
-
-  </section>
-
-  <!-- RESULTS PANEL -->
-  <section class="panel hidden" id="resultsPanel">
-
-    <div class="section-heading">
-      <h2>Observation Windows</h2>
-      <span style="font-size:11px;color:#8290a6">2-minute windows</span>
-    </div>
-
-    <div id="results"></div>
-
-    <div class="signals">
-      <h3>Observation Signals</h3>
-      <div id="signalList"></div>
-    </div>
-
-    <p class="notice">
-      These are observation-based multiplier ranges, not guaranteed
-      Aviator outcomes. The timing rules and patterns are not verified
-      predictors of future independent rounds.
-    </p>
-
-  </section>
-
-  <!-- HISTORY PANEL -->
-  <section class="panel">
-
-    <div class="section-heading">
-      <h2>Observation History</h2>
-      <button class="secondary-btn" onclick="clearHistory()">
-        Clear History
-      </button>
-    </div>
-
-    <div id="historyList"></div>
-
-  </section>
+  <div id="alert" class="alert"></div>
+  <div id="results"></div>
 
   <div class="footer">
-    Pattern Window Simulator
+    Observation tool only. High volatility does not guarantee a high multiplier.
+    50x+ is treated as a rare possibility, not an expectation.
   </div>
 
 </div>
 
 <script>
-  // --------------------------------------------------
-  // SETTINGS
-  // --------------------------------------------------
+function logout(){
+  localStorage.removeItem('loggedIn');
+  window.location.href = 'login.html';
+}
 
-  const HISTORY_KEY = "aviatorObservations";
+function parseTime(str){
+  const [h,m,s] = str.split(':').map(Number);
+  return new Date(2000,0,1,h,m,s);
+}
 
-  const offsets = [2, 4, 6, 8, 10, 20];
+function formatTime(d){
+  return d.toTimeString().slice(0,8);
+}
 
-  const powerMinutes = [
-    3, 13, 23, 33, 43, 53,
-    8, 18, 28, 38, 48,
-    11, 21, 31, 41, 51,
-    16, 26, 36, 46, 56
-  ];
+function addMinutes(d,min){
+  return new Date(d.getTime() + min*60000);
+}
 
-  const jackpotMinutes = [
-    11, 21, 31, 41, 51,
-    2, 22, 32, 42, 52,
-    4, 14, 24, 34, 44, 54,
-    6, 16, 26, 36, 46, 56,
-    7, 17, 27, 37, 47, 57,
-    9, 19, 29, 39, 49, 59
-  ];
+function detectPattern(x){
+  if(x >= 50) return 'EXTREME';
+  if(x >= 20) return 'HIGH';
+  if(x >= 10) return 'STRONG';
+  if(x >= 5) return 'MEDIUM';
+  return 'LOW';
+}
 
-  const jackpotTimeframes = [
-    [57, 59],
-    [1, 3],
-    [20, 22],
-    [29, 31],
-    [40, 42],
-    [45, 47],
-    [50, 52]
-  ];
-
-  const preUnits = [
-    "1.00", "1.01", "1.02", "1.03", "1.05",
-    "1.06", "1.07", "1.08", "1.09", "1.11",
-    "1.13", "1.16", "1.17", "1.18", "1.19",
-    "1.20", "1.22", "1.25", "1.30", "1.31",
-    "1.33", "1.39", "1.50", "1.60", "1.61",
-    "1.62", "1.63", "1.65", "1.66", "1.67",
-    "1.68", "1.69", "1.70", "1.71", "1.77"
-  ];
-
-  // --------------------------------------------------
-  // HISTORY STORAGE
-  // --------------------------------------------------
-
-  function loadHistory() {
-    try {
-      return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    } catch (error) {
-      return [];
-    }
-  }
-
-  function saveHistory(history) {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-  }
-
-  // --------------------------------------------------
-  // TIME FUNCTIONS
-  // --------------------------------------------------
-
-  function addMinutes(timeString, minutes) {
-    const parts = timeString.split(":").map(Number);
-
-    const date = new Date(
-      2000, 0, 1,
-      parts[0],
-      parts[1],
-      parts[2] || 0
-    );
-
-    date.setMinutes(date.getMinutes() + minutes);
-
+function getWindowRanges(base){
+  if(base >= 50){
     return [
-      String(date.getHours()).padStart(2, "0"),
-      String(date.getMinutes()).padStart(2, "0"),
-      String(date.getSeconds()).padStart(2, "0")
-    ].join(":");
-  }
-
-  function getMinute(timeString) {
-    return Number(timeString.split(":")[1]);
-  }
-
-  // --------------------------------------------------
-  // MULTIPLIER COLOUR CLASSIFICATION
-  // --------------------------------------------------
-
-  function getMultiplierClass(value) {
-    if (value < 2) return "blue";
-    if (value < 10) return "purple";
-    return "pink";
-  }
-
-  function getRangeClass(low, high) {
-    const lowClass = getMultiplierClass(low);
-    const highClass = getMultiplierClass(high);
-
-    if (lowClass === highClass) {
-      return lowClass;
-    }
-
-    return "mixed";
-  }
-
-  // --------------------------------------------------
-  // BASE OBSERVATION RANGES
-  // --------------------------------------------------
-
-  function getBaseRanges(multiplier) {
-
-    // Blue input: 1.00x to 1.99x
-    if (multiplier < 2) {
-      return [
-        [1.20, 2.90],
-        [2.00, 4.50],
-        [1.50, 3.90],
-        [2.00, 5.00],
-        [2.50, 7.90],
-        [3.00, 10.00]
-      ];
-    }
-
-    // Purple input: 2.00x to 2.99x
-    if (multiplier < 3) {
-      return [
-        [3.00, 5.00],
-        [6.00, 10.00],
-        [2.00, 7.00],
-        [5.00, 12.00],
-        [8.00, 20.00],
-        [10.00, 30.00]
-      ];
-    }
-
-    // Purple input: 3.00x to 3.99x
-    if (multiplier < 4) {
-      return [
-        [2.00, 5.00],
-        [3.00, 7.00],
-        [2.00, 6.00],
-        [4.00, 9.00],
-        [5.00, 12.00],
-        [6.00, 18.00]
-      ];
-    }
-
-    // Recovery range: 4.00x to 4.99x
-    if (multiplier < 5) {
-      return [
-        [10.00, 25.00],
-        [8.00, 20.00],
-        [3.00, 9.00],
-        [5.00, 15.00],
-        [10.00, 30.00],
-        [5.00, 20.00]
-      ];
-    }
-
-    // Purple input: 5.00x to 9.99x
-    if (multiplier < 10) {
-      return [
-        [3.00, 8.00],
-        [4.00, 10.00],
-        [3.00, 9.00],
-        [5.00, 15.00],
-        [7.00, 20.00],
-        [10.00, 25.00]
-      ];
-    }
-
-    // Pink input: 10x and above
-    return [
-      [2.00, 7.00],
-      [3.00, 10.00],
-      [4.00, 12.00],
-      [5.00, 15.00],
-      [8.00, 25.00],
-      [10.00, 40.00]
+      '3x–12x',
+      '5x–18x',
+      '6x–20x',
+      '8x–25x',
+      '10x–35x (50x+ possible)'
     ];
   }
 
-  // --------------------------------------------------
-  // PDF OBSERVATION SIGNALS
-  // --------------------------------------------------
-
-  function getSignals(multiplier, crashTime) {
-
-    const signals = [];
-
-    const fixedMultiplier = multiplier.toFixed(2);
-
-    const minute = getMinute(crashTime);
-
-    const isRecovery =
-      multiplier >= 4 && multiplier <= 4.99;
-
-    const isPink = multiplier >= 10;
-
-    const specialTenMinute =
-      [11, 12, 13, 23].some(
-        number => Math.abs(multiplier - number) < 0.005
-      );
-
-    if (isRecovery) {
-      signals.push(
-        "Recovery observation: the entered multiplier is between 4.00x and 4.99x."
-      );
-      signals.push(
-        "The document associates this range with a +2 minute pink observation."
-      );
-      signals.push(
-        "The +4 and +10 minute windows are also marked for extended recovery observation."
-      );
-    }
-
-    if (isPink) {
-      signals.push(
-        "Pink observation entered: the document describes a +20 minute timing rule for 10x and above."
-      );
-    }
-
-    if (specialTenMinute) {
-      signals.push(
-        "Special multiplier observation: the document lists 11x, 12x, 13x and 23x with a +10 minute timing rule."
-      );
-    }
-
-    if (preUnits.includes(fixedMultiplier)) {
-      signals.push(
-        "Pre-unit observation: this multiplier appears in the document's listed pre-unit values."
-      );
-    }
-
-    const decimalPart = fixedMultiplier.split(".")[1] || "";
-
-    if (decimalPart.includes("3") || decimalPart.includes("6")) {
-      signals.push(
-        "3 and 6 observation: the decimal contains a 3 or 6, a signal listed in the document."
-      );
-    }
-
-    if (
-      multiplier >= 1 &&
-      multiplier <= 9.94 &&
-      decimalPart[0] === "4"
-    ) {
-      signals.push(
-        "Confirmation-number observation: the multiplier has a 4 in its first decimal position."
-      );
-    }
-
-    if (powerMinutes.includes(minute)) {
-      signals.push(
-        "Power-minute marker: the entered crash minute is in one of the document's power-minute sets."
-      );
-    }
-
-    if (jackpotMinutes.includes(minute)) {
-      signals.push(
-        "Jackpot-minute marker: the entered crash minute appears in the document's jackpot indicators."
-      );
-    }
-
-    if (isJackpotTimeframe(minute)) {
-      signals.push(
-        "Jackpot timeframe: the entered crash minute falls within one of the document's listed timeframes."
-      );
-    }
-
-    if (signals.length === 0) {
-      signals.push(
-        "No special single-observation signal was identified. Standard observation ranges are displayed."
-      );
-    }
-
-    return signals;
+  if(base >= 20){
+    return [
+      '3x–10x',
+      '5x–15x',
+      '6x–18x',
+      '8x–25x',
+      '10x–40x (50x+ possible)'
+    ];
   }
 
-  function isJackpotTimeframe(minute) {
-    return jackpotTimeframes.some(
-      range => minute >= range[0] && minute <= range[1]
-    );
+  if(base >= 10){
+    return [
+      '3x–8x',
+      '4x–12x',
+      '5x–15x',
+      '6x–20x',
+      '8x–30x'
+    ];
   }
 
-  // --------------------------------------------------
-  // ADJUST RANGES USING OBSERVATION SIGNALS
-  // --------------------------------------------------
-
-  function calculateRanges(multiplier, crashTime) {
-
-    const ranges = getBaseRanges(multiplier);
-    const signals = getSignals(multiplier, crashTime);
-
-    const recovery =
-      multiplier >= 4 && multiplier <= 4.99;
-
-    const isPink = multiplier >= 10;
-
-    const specialTenMinute =
-      [11, 12, 13, 23].some(
-        number => Math.abs(multiplier - number) < 0.005
-      );
-
-    const hasPreUnit =
-      preUnits.includes(multiplier.toFixed(2));
-
-    const decimalPart = multiplier.toFixed(2).split(".")[1];
-
-    const hasThreeOrSix =
-      decimalPart.includes("3") || decimalPart.includes("6");
-
-    const hasConfirmationFour =
-      multiplier >= 1 &&
-      multiplier <= 9.94 &&
-      decimalPart[0] === "4";
-
-    const output = [];
-
-    offsets.forEach((offset, index) => {
-
-      let low = ranges[index][0];
-      let high = ranges[index][1];
-
-      const windowStart = addMinutes(crashTime, offset);
-      const windowEnd = addMinutes(windowStart, 2);
-
-      const startMinute = getMinute(windowStart);
-      const endMinute = getMinute(windowEnd);
-
-      const powerSignal =
-        powerMinutes.includes(startMinute) ||
-        powerMinutes.includes(endMinute);
-
-      const jackpotSignal =
-        jackpotMinutes.includes(startMinute) ||
-        jackpotMinutes.includes(endMinute);
-
-      const timeframeSignal =
-        isJackpotTimeframe(startMinute) ||
-        isJackpotTimeframe(endMinute);
-
-      // Recovery observation rules
-      if (recovery) {
-        if (offset === 2) {
-          low = 10;
-          high = 25;
-        }
-
-        if (offset === 4) {
-          low = Math.max(low, 8);
-          high = Math.max(high, 20);
-        }
-
-        if (offset === 10) {
-          low = Math.max(low, 10);
-          high = Math.max(high, 30);
-        }
-      }
-
-      // 10x and above: +20 minute observation
-      if (isPink && offset === 20) {
-        low = Math.max(low, 10);
-        high = Math.max(high, 40);
-      }
-
-      // 11x, 12x, 13x and 23x: +10 minute observation
-      if (specialTenMinute && offset === 10) {
-        low = Math.max(low, 10);
-        high = Math.max(high, 40);
-      }
-
-      // Listed pre-units
-      if (hasPreUnit && [2, 4, 10].includes(offset)) {
-        low = Math.max(low, 5);
-        high = Math.max(high, 15);
-      }
-
-      // 3 and 6 decimal observation
-      if (hasThreeOrSix && [2, 4, 10].includes(offset)) {
-        high = Math.max(high, 15);
-      }
-
-      // Confirmation-number observation
-      if (hasConfirmationFour && [2, 4].includes(offset)) {
-        high = Math.max(high, 12);
-      }
-
-      // Power-minute and jackpot-minute timing markers
-      // These are observation adjustments, not guaranteed outcomes.
-      if (powerSignal) {
-        high = Math.max(high, 12);
-      }
-
-      if (jackpotSignal || timeframeSignal) {
-        high = Math.max(high, 15);
-      }
-
-      // Ensure the range remains valid.
-      high = Math.max(high, low + 1);
-
-      output.push({
-        offset,
-        start: windowStart,
-        end: windowEnd,
-        low,
-        high,
-        powerSignal,
-        jackpotSignal,
-        timeframeSignal
-      });
-    });
-
-    return {
-      windows: output,
-      signals
-    };
+  if(base >= 5){
+    return [
+      '2.5x–6x',
+      '3x–8x',
+      '3.5x–10x',
+      '4x–12x',
+      '5x–15x'
+    ];
   }
 
-  // --------------------------------------------------
-  // DISPLAY RESULTS
-  // --------------------------------------------------
+  return [
+    '1.5x–4x',
+    '2x–5x',
+    '2.5x–6x',
+    '3x–8x',
+    '4x–10x'
+  ];
+}
 
-  function formatMultiplier(value) {
-    return value.toFixed(2) + "x";
+function volatility(base,index){
+  let score;
+
+  if(base >= 50) score = 82 + index*2;
+  else if(base >= 20) score = 76 + index*2;
+  else if(base >= 10) score = 70 + index*2;
+  else if(base >= 5) score = 64 + index*2;
+  else score = 52 + index*2;
+
+  score = Math.min(96, score);
+
+  let label = 'Moderate';
+  let cls = 'low';
+
+  if(score >= 80){
+    label = 'High';
+    cls = 'high';
+  } else if(score >= 60){
+    label = 'Medium-High';
+    cls = 'med';
   }
 
-  function displayResults(data) {
+  return {score,label,cls};
+}
 
-    const results = document.getElementById("results");
-    const signalList = document.getElementById("signalList");
+function probability(base,index){
+  let p;
 
-    results.innerHTML = "";
+  if(base >= 50) p = 44 - index*3;
+  else if(base >= 20) p = 56 - index*3;
+  else if(base >= 10) p = 62 - index*3;
+  else if(base >= 5) p = 58 - index*3;
+  else p = 50 - index*3;
 
-    data.windows.forEach(window => {
+  return Math.max(22, p);
+}
 
-      const colour = getRangeClass(
-        window.low,
-        window.high
-      );
+function generate(){
+  const t = document.getElementById('signalTime').value;
+  const x = parseFloat(document.getElementById('signalValue').value);
 
-      const card = document.createElement("div");
-      card.className = "window-card";
-
-      const left = document.createElement("div");
-
-      const time = document.createElement("div");
-      time.className = "window-time";
-      time.textContent =
-        window.start + " – " + window.end;
-
-      const offset = document.createElement("div");
-      offset.className = "window-offset";
-      offset.textContent =
-        "+" + window.offset + " MINUTE WINDOW";
-
-      left.appendChild(time);
-      left.appendChild(offset);
-
-      const range = document.createElement("div");
-      range.className = "multiplier-range " + colour;
-      range.textContent =
-        formatMultiplier(window.low) +
-        " – " +
-        formatMultiplier(window.high);
-
-      card.appendChild(left);
-      card.appendChild(range);
-
-      results.appendChild(card);
-    });
-
-    signalList.innerHTML = "";
-
-    data.signals.forEach(signal => {
-      const item = document.createElement("div");
-      item.className = "signal";
-      item.textContent = signal;
-      signalList.appendChild(item);
-    });
-
-    document.getElementById("resultsPanel")
-      .classList.remove("hidden");
+  if(!t || isNaN(x)){
+    alert('Enter a valid time and multiplier');
+    return;
   }
 
-  // --------------------------------------------------
-  // GENERATE OBSERVATION
-  // --------------------------------------------------
+  const baseTime = parseTime(t);
+  const pattern = detectPattern(x);
+  const ranges = getWindowRanges(x);
 
-  function generateObservation() {
+  const alertBox = document.getElementById('alert');
 
-    const timeInput =
-      document.getElementById("crashTime").value;
-
-    const multiplierInput =
-      document.getElementById("crashMultiplier").value;
-
-    const multiplier = Number(multiplierInput);
-
-    if (!timeInput) {
-      alert("Please enter the crash time.");
-      return;
-    }
-
-    if (
-      !multiplierInput ||
-      !Number.isFinite(multiplier) ||
-      multiplier < 1
-    ) {
-      alert("Please enter a valid multiplier of 1.00x or above.");
-      return;
-    }
-
-    const result = calculateRanges(
-      multiplier,
-      timeInput
-    );
-
-    displayResults(result);
-
-    // Save the observation and its generated windows.
-    // Previous history is NOT used to calculate new ranges.
-    const history = loadHistory();
-
-    const record = {
-      id: Date.now(),
-      time: timeInput,
-      multiplier: multiplier,
-      windows: result.windows,
-      dateSaved: new Date().toLocaleString()
-    };
-
-    history.unshift(record);
-
-    // Keep the latest 100 records.
-    saveHistory(history.slice(0, 100));
-
-    displayHistory();
+  if(x >= 20){
+    alertBox.style.display = 'block';
+    alertBox.innerHTML =
+      '⚠️ Strong signal detected. Rare 50x+ scenarios may appear in later windows, but they are treated as low-frequency events.';
+  } else {
+    alertBox.style.display = 'none';
   }
 
-  // --------------------------------------------------
-  // DISPLAY HISTORY
-  // --------------------------------------------------
+  let html = `
+    <div class="pattern">Detected Pattern: <span>${pattern}</span></div>
+  `;
 
-  function displayHistory() {
+  for(let i=1;i<=5;i++){
+    const start = addMinutes(baseTime, i*2);
+    const end = addMinutes(start, 2);
+    const v = volatility(x,i);
+    const p = probability(x,i);
 
-    const history = loadHistory();
-    const historyList = document.getElementById("historyList");
-
-    historyList.innerHTML = "";
-
-    if (history.length === 0) {
-      historyList.innerHTML =
-        '<div class="empty">No observations saved yet.</div>';
-      return;
-    }
-
-    history.forEach(record => {
-
-      const item = document.createElement("div");
-      item.className = "history-item";
-
-      const top = document.createElement("div");
-      top.className = "history-top";
-
-      const time = document.createElement("div");
-      time.className = "history-time";
-      time.textContent =
-        record.time + " | " + record.dateSaved;
-
-      const multiplier = document.createElement("div");
-      multiplier.className =
-        "history-multiplier " +
-        getMultiplierClass(Number(record.multiplier));
-
-      multiplier.textContent =
-        Number(record.multiplier).toFixed(2) + "x";
-
-      top.appendChild(time);
-      top.appendChild(multiplier);
-
-      const windows = document.createElement("div");
-      windows.className = "history-windows";
-
-      windows.textContent =
-        record.windows.map(window =>
-          "+" + window.offset + " min: " +
-          window.start + "–" + window.end +
-          " (" + window.low.toFixed(2) +
-          "x–" + window.high.toFixed(2) + "x)"
-        ).join(" | ");
-
-      item.appendChild(top);
-      item.appendChild(windows);
-
-      historyList.appendChild(item);
-    });
+    html += `
+      <div class="card">
+        <div class="title">Window ${i}</div>
+        <div class="range">${ranges[i-1]}</div>
+        <div class="time">${formatTime(start)} – ${formatTime(end)} (±2 min)</div>
+        <div class="meta">
+          <span class="${v.cls}">Volatility: ${v.label} (${v.score}/100)</span>
+          <span>Observation Score: ${p}%</span>
+        </div>
+      </div>
+    `;
   }
 
-  // --------------------------------------------------
-  // CLEAR HISTORY
-  // --------------------------------------------------
+  document.getElementById('results').innerHTML = html;
+}
 
-  function clearHistory() {
-
-    const history = loadHistory();
-
-    if (history.length === 0) {
-      alert("There is no history to clear.");
-      return;
-    }
-
-    const confirmed = confirm(
-      "Are you sure you want to clear all saved observations?"
-    );
-
-    if (!confirmed) return;
-
-    localStorage.removeItem(HISTORY_KEY);
-
-    displayHistory();
-
-    alert("Observation history cleared.");
-  }
-
-  // --------------------------------------------------
-  // INITIAL PAGE LOAD
-  // --------------------------------------------------
-
-  displayHistory();
-
+generate();
 </script>
 
 </body>
 </html>
-
